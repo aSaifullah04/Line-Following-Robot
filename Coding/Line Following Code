@@ -1,0 +1,96 @@
+// Motor Control Pins
+int m1 = 7;
+int PWM1 = 6;
+int m2 = 4;
+int PWM2 = 5;
+
+// 5 Channel IR Sensor Connection
+int ir1 = A0;
+int ir2 = A1;
+int ir3 = A2;
+int ir4 = A3;
+int ir5 = A4;
+int ir = 3;
+void setup() {
+  // Motor pins as output
+  pinMode(m1, OUTPUT);
+  pinMode(m2, OUTPUT);
+  pinMode(PWM1, OUTPUT);
+  pinMode(PWM2, OUTPUT);
+
+  // IR sensors as input
+  pinMode(ir1, INPUT);
+  pinMode(ir2, INPUT);
+  pinMode(ir3, INPUT);
+  pinMode(ir4, INPUT);
+  pinMode(ir5, INPUT);
+  pinMode(ir, INPUT); 
+  // Ensure motors are stopped initially
+  digitalWrite(m1, LOW);
+  digitalWrite(m2, LOW);
+}
+
+void loop() {
+  // Reading Sensor Values
+  int s1 = digitalRead(ir1); // Left Most Sensor
+  int s2 = digitalRead(ir2); // Left Sensor
+  int s3 = digitalRead(ir3); // Middle Sensor
+  int s4 = digitalRead(ir4); // Right Sensor
+  int s5 = digitalRead(ir5); // Right Most Sensor
+  int sd = digitalRead(ir); //  Sensor depan
+  // Decision Making Based on Sensor Values
+
+  if (sd==0){
+    // SLIGHTLY RIGHT
+    analogWrite(PWM1, 150);
+    analogWrite(PWM2, 100);
+    digitalWrite(m1, HIGH);
+    digitalWrite(m2, HIGH);
+  }
+  else{
+  if (s1 == 0 && s2 == 0 && s3 == 0 && s4 == 0 && s5 == 0) 
+  {
+    // stop
+    analogWrite(PWM1, 0);
+    analogWrite(PWM2, 0);
+    digitalWrite(m1, HIGH);
+    digitalWrite(m2, HIGH);
+  } else if (s1 == 1 && s2 == 0 && s3 == 0 && s4 == 0 && s5 == 0) {
+    // Turn sharply left
+    analogWrite(PWM1, 100);
+    analogWrite(PWM2,200);
+    digitalWrite(m1, HIGH);
+    digitalWrite(m2, HIGH);
+  } else if (s1 == 1 && s2 == 1 && s3 == 0 && s4 == 0 && s5 == 0) {
+    // Turn slightly left
+    analogWrite(PWM1, 150);
+    analogWrite(PWM2, 200);
+    digitalWrite(m1, HIGH);
+    digitalWrite(m2, HIGH);
+  } else if (s1 == 0 && s2 == 1 && s3 == 1 && s4 == 0 && s5 == 0) {
+    // forward
+    analogWrite(PWM1, 250);
+    analogWrite(PWM2, 250);
+    digitalWrite(m1, HIGH);
+    digitalWrite(m2, HIGH);
+  } else if (s1 == 0 && s2 == 0 && s3 == 1 && s4 == 1 && s5 == 0) {
+    // forward
+    analogWrite(PWM1, 250);
+    analogWrite(PWM2, 250);
+    digitalWrite(m1, HIGH);
+    digitalWrite(m2, HIGH);
+  } else if (s1 == 0 && s2 == 0 && s3 == 0 && s4 == 1 && s5 == 1) {
+    // SLIGHTLY RIGHT
+    analogWrite(PWM1, 200);
+    analogWrite(PWM2, 150);
+    digitalWrite(m1, HIGH);
+    digitalWrite(m2, HIGH);
+  } else if (s1 == 0 && s2 == 0 && s3 == 0 && s4 == 0 && s5 == 1) {
+    // sharply right
+    analogWrite(PWM1, 200);
+    analogWrite(PWM2, 100);
+    digitalWrite(m1, HIGH);
+    digitalWrite(m2, HIGH);
+  }
+  }
+}
