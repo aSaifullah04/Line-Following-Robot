@@ -1,0 +1,86 @@
+#include <SoftwareSerial.h>
+#include <Servo.h>
+
+
+// Define RX and TX pins for SoftwareSerial
+SoftwareSerial BTSerial(10, 11); // RX = 10, TX = 11
+
+// Define motor pins
+int motor1Pin1 = 4; // Motor 1 pin 1
+int PWM1 = 5; // Motor 1 pin 2
+int motor2Pin1 = 7; // Motor 2 pin 1
+int PWM2 = 6; // Motor 2 pin 2
+
+Servo myservo;
+
+void setup() {
+  // Set up Serial communication with PC
+  Serial.begin(9600); // Communication with Serial Monitor
+  Serial.println("Enter AT commands:\n");
+
+  // Set up SoftwareSerial for HC-05
+  BTSerial.begin(38400); // Default baud rate for HC-05 in AT mode
+
+  // Set motor pins as outputs
+  pinMode(motor1Pin1, OUTPUT);
+  pinMode(PWM1, OUTPUT);
+  pinMode(motor2Pin1, OUTPUT);
+  pinMode(PWM2, OUTPUT);
+  myservo.attach (9);
+}
+
+void loop() {
+  // Forward data from Serial Monitor to HC-05
+  if (Serial.available()) {
+    String command = Serial.readStringUntil('\n');
+    BTSerial.println(command); // Send command to HC-05
+   
+  }
+
+  // Forward data from HC-05 to Serial Monitor
+  if (BTSerial.available()) {
+    String response = BTSerial.readStringUntil('\n');
+    Serial.println(response); // Show response from HC-05
+
+    // Process motor control commands
+    if (response == "K") {
+      digitalWrite(motor1Pin1, HIGH);
+      digitalWrite(motor2Pin1, LOW);
+      analogWrite(PWM1, 255);
+      analogWrite(PWM2, 255);
+      Serial.println("Motor 1: ON");
+    } else if (response == "N") {
+      digitalWrite(motor2Pin1, HIGH);
+      digitalWrite(motor1Pin1, LOW);
+      analogWrite(PWM2, 255);
+      analogWrite(PWM1, 255);
+      Serial.println("Motor 2: ON");
+    } else if (response == "D") {
+      digitalWrite(motor2Pin1, HIGH);
+      digitalWrite(motor1Pin1, HIGH);
+      analogWrite(PWM1,255);
+      analogWrite(PWM2,255);
+      Serial.println("BOTH Motor: ON");
+    }else if (response == "B") {
+      digitalWrite(motor2Pin1, LOW);
+      digitalWrite(motor1Pin1, LOW);
+      analogWrite(PWM1, 255);
+      analogWrite(PWM2, 255);
+      Serial.println("BOTH Motor: BACKWARD");
+    } else if (response == "0") {
+      digitalWrite(motor2Pin1, LOW);
+      analogWrite(PWM2, 0);
+      digitalWrite(motor1Pin1, LOW);
+      analogWrite(PWM1, 0);
+      Serial.println("BOTH Motor: OFF");
+    }else if (response == "T") {
+      myservo.write(0);
+      delay (100);
+      myservo.write(30);
+      delay (1000);
+      myservo.write(0);
+      delay (1000);
+      Serial.println("servoMotor: ON");
+    }
+  }
+}
